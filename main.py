@@ -209,7 +209,19 @@ class QuizGame:
         print("퀴즈가 추가되었습니다.")
 
     def show_quizzes(self):
-        print("퀴즈 목록 기능은 아직 준비 중입니다.")
+        print()
+        print("등록된 퀴즈 목록")
+
+        if not self.quizzes:
+            print("등록된 퀴즈가 없습니다.")
+            return
+
+        for index, quiz in enumerate(self.quizzes, start=1):
+            print("-" * 40)
+            print(f"{index}. {quiz.question}")
+            for choice_index, choice in enumerate(quiz.choices, start=1):
+                print(f"   {choice_index}. {choice}")
+            print(f"   정답: {quiz.answer}번")
 
     def show_best_score(self):
         print("점수 확인 기능은 아직 준비 중입니다.")
