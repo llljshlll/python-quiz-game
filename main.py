@@ -30,6 +30,15 @@ DEFAULT_QUIZZES = [
 ]
 
 
+MENU_OPTIONS = {
+    1: "퀴즈 풀기",
+    2: "퀴즈 추가",
+    3: "퀴즈 목록",
+    4: "점수 확인",
+    5: "종료",
+}
+
+
 class Quiz:
     """A single multiple-choice quiz."""
 
@@ -60,3 +69,89 @@ class Quiz:
     @classmethod
     def from_dict(cls, data):
         return cls(data["question"], data["choices"], data["answer"])
+
+
+class QuizGame:
+    """Manage menu flow and quiz state."""
+
+    def __init__(self):
+        self.quizzes = [Quiz.from_dict(data) for data in DEFAULT_QUIZZES]
+        self.best_score = None
+
+    def run(self):
+        print("Python 기초 퀴즈 게임을 시작합니다.")
+
+        while True:
+            self.show_menu()
+            menu_number = self.read_number("선택: ", 1, 5)
+
+            if menu_number is None:
+                self.safe_exit()
+                return
+
+            if menu_number == 1:
+                self.play_quiz()
+            elif menu_number == 2:
+                self.add_quiz()
+            elif menu_number == 3:
+                self.show_quizzes()
+            elif menu_number == 4:
+                self.show_best_score()
+            elif menu_number == 5:
+                self.safe_exit()
+                return
+
+    def show_menu(self):
+        print()
+        print("=" * 40)
+        print("        나만의 Python 퀴즈 게임")
+        print("=" * 40)
+        for number, title in MENU_OPTIONS.items():
+            print(f"{number}. {title}")
+        print("=" * 40)
+
+    def read_number(self, prompt, minimum, maximum):
+        while True:
+            try:
+                raw_value = input(prompt).strip()
+            except KeyboardInterrupt:
+                print("\n입력이 중단되었습니다. 저장 후 종료합니다.")
+                return None
+            except EOFError:
+                print("\n입력 스트림이 종료되었습니다. 저장 후 종료합니다.")
+                return None
+
+            if not raw_value:
+                print("빈 입력은 사용할 수 없습니다. 다시 입력해 주세요.")
+                continue
+
+            try:
+                number = int(raw_value)
+            except ValueError:
+                print("숫자로 입력해 주세요.")
+                continue
+
+            if number < minimum or number > maximum:
+                print(f"{minimum}부터 {maximum} 사이의 숫자를 입력해 주세요.")
+                continue
+
+            return number
+
+    def play_quiz(self):
+        print("퀴즈 풀기 기능은 아직 준비 중입니다.")
+
+    def add_quiz(self):
+        print("퀴즈 추가 기능은 아직 준비 중입니다.")
+
+    def show_quizzes(self):
+        print("퀴즈 목록 기능은 아직 준비 중입니다.")
+
+    def show_best_score(self):
+        print("점수 확인 기능은 아직 준비 중입니다.")
+
+    def safe_exit(self):
+        print("게임을 종료합니다.")
+
+
+if __name__ == "__main__":
+    QuizGame().run()
