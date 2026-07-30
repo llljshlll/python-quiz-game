@@ -180,7 +180,33 @@ class QuizGame:
             print(f"현재 최고 점수는 {self.best_score}점입니다.")
 
     def add_quiz(self):
-        print("퀴즈 추가 기능은 아직 준비 중입니다.")
+        print()
+        print("새 퀴즈를 추가합니다.")
+        question = self.read_text("문제 입력: ")
+
+        if question is None:
+            self.safe_exit()
+            return
+
+        choices = []
+        for index in range(1, 5):
+            choice = self.read_text(f"선택지 {index} 입력: ")
+
+            if choice is None:
+                self.safe_exit()
+                return
+
+            choices.append(choice)
+
+        answer = self.read_number("정답 번호 입력(1-4): ", 1, 4)
+
+        if answer is None:
+            self.safe_exit()
+            return
+
+        self.quizzes.append(Quiz(question, choices, answer))
+        self.save_state()
+        print("퀴즈가 추가되었습니다.")
 
     def show_quizzes(self):
         print("퀴즈 목록 기능은 아직 준비 중입니다.")
@@ -191,6 +217,23 @@ class QuizGame:
     def safe_exit(self):
         self.save_state()
         print("게임을 종료합니다.")
+
+    def read_text(self, prompt):
+        while True:
+            try:
+                value = input(prompt).strip()
+            except KeyboardInterrupt:
+                print("\n입력이 중단되었습니다. 저장 후 종료합니다.")
+                return None
+            except EOFError:
+                print("\n입력 스트림이 종료되었습니다. 저장 후 종료합니다.")
+                return None
+
+            if not value:
+                print("빈 입력은 사용할 수 없습니다. 다시 입력해 주세요.")
+                continue
+
+            return value
 
     def load_state(self):
         if not STATE_FILE.exists():
