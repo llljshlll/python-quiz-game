@@ -224,7 +224,14 @@ class QuizGame:
             print(f"   정답: {quiz.answer}번")
 
     def show_best_score(self):
-        print("점수 확인 기능은 아직 준비 중입니다.")
+        print()
+        print("점수 확인")
+
+        if self.best_score is None:
+            print("아직 퀴즈를 푼 기록이 없습니다.")
+            return
+
+        print(f"현재 최고 점수: {self.best_score}점")
 
     def safe_exit(self):
         self.save_state()
