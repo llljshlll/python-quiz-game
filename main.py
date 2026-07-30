@@ -138,7 +138,37 @@ class QuizGame:
             return number
 
     def play_quiz(self):
-        print("퀴즈 풀기 기능은 아직 준비 중입니다.")
+        if not self.quizzes:
+            print("등록된 퀴즈가 없습니다.")
+            return
+
+        score = 0
+        total = len(self.quizzes)
+        print()
+        print(f"퀴즈를 시작합니다. 총 {total}문제입니다.")
+
+        for index, quiz in enumerate(self.quizzes, start=1):
+            quiz.show(index)
+            user_answer = self.read_number("정답 입력(1-4): ", 1, 4)
+
+            if user_answer is None:
+                self.safe_exit()
+                return
+
+            if quiz.is_correct(user_answer):
+                score += 1
+                print("정답입니다.")
+            else:
+                print(f"오답입니다. 정답은 {quiz.answer}번입니다.")
+
+        print("-" * 40)
+        print(f"결과: {score}/{total}")
+
+        if self.best_score is None or score > self.best_score:
+            self.best_score = score
+            print("최고 점수를 갱신했습니다.")
+        else:
+            print(f"현재 최고 점수는 {self.best_score}점입니다.")
 
     def add_quiz(self):
         print("퀴즈 추가 기능은 아직 준비 중입니다.")
