@@ -1,5 +1,12 @@
 """Python console quiz game entry point."""
 
+import json
+from json import JSONDecodeError
+from pathlib import Path
+
+
+STATE_FILE = Path(__file__).resolve().parent / "state.json"
+
 
 DEFAULT_QUIZZES = [
     {
@@ -75,8 +82,9 @@ class QuizGame:
     """Manage menu flow and quiz state."""
 
     def __init__(self):
-        self.quizzes = [Quiz.from_dict(data) for data in DEFAULT_QUIZZES]
+        self.quizzes = []
         self.best_score = None
+        self.load_state()
 
     def run(self):
         print("Python 기초 퀴즈 게임을 시작합니다.")
@@ -167,6 +175,7 @@ class QuizGame:
         if self.best_score is None or score > self.best_score:
             self.best_score = score
             print("최고 점수를 갱신했습니다.")
+            self.save_state()
         else:
             print(f"현재 최고 점수는 {self.best_score}점입니다.")
 
@@ -180,7 +189,40 @@ class QuizGame:
         print("점수 확인 기능은 아직 준비 중입니다.")
 
     def safe_exit(self):
+        self.save_state()
         print("게임을 종료합니다.")
+
+    def load_state(self):
+        if not STATE_FILE.exists():
+            self.reset_to_default()
+            return
+
+        try:
+            with STATE_FILE.open("r", encoding="utf-8") as file:
+                data = json.load(file)
+            quizzes = data.get("quizzes", [])
+            self.quizzes = [Quiz.from_dict(item) for item in quizzes]
+            self.best_score = data.get("best_score")
+        except (OSError, JSONDecodeError, KeyError, TypeError):
+            print("state.json을 읽을 수 없어 기본 퀴즈 데이터로 복구합니다.")
+            self.reset_to_default()
+            self.save_state()
+
+    def save_state(self):
+        data = {
+            "quizzes": [quiz.to_dict() for quiz in self.quizzes],
+            "best_score": self.best_score,
+        }
+
+        try:
+            with STATE_FILE.open("w", encoding="utf-8") as file:
+                json.dump(data, file, ensure_ascii=False, indent=2)
+        except OSError:
+            print("state.json 저장 중 오류가 발생했습니다.")
+
+    def reset_to_default(self):
+        self.quizzes = [Quiz.from_dict(data) for data in DEFAULT_QUIZZES]
+        self.best_score = None
 
 
 if __name__ == "__main__":
