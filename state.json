@@ -49,7 +49,17 @@
         "me"
       ],
       "answer": 2
+    },
+    {
+      "question": "추가 확인용 문제",
+      "choices": [
+        "오답",
+        "정답",
+        "오답",
+        "오답"
+      ],
+      "answer": 2
     }
   ],
-  "best_score": null
+  "best_score": 6
 }
